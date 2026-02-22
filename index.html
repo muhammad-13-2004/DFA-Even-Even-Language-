@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DFA • EVEN-EVEN (a,b)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+      }
+      body {
+        background: linear-gradient(145deg, #f5f7fc 0%, #eaeef5 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 16px;
+      }
+      .card {
+        max-width: 820px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 48px;
+        padding: 32px 28px;
+        box-shadow:
+          0 25px 40px -10px rgba(0, 20, 40, 0.35),
+          inset 0 1px 3px rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      h1 {
+        font-weight: 500;
+        font-size: 2rem;
+        letter-spacing: -0.5px;
+        color: #1a2b3e;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      h1 span {
+        background: #1e2f47;
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 400;
+        padding: 4px 18px;
+        border-radius: 60px;
+        letter-spacing: 0.3px;
+      }
+      .sub {
+        color: #2c3e5c;
+        font-size: 1.05rem;
+        margin-top: -5px;
+        margin-bottom: 28px;
+        border-left: 5px solid #4f7aa6;
+        padding-left: 20px;
+        background: rgba(79, 122, 166, 0.08);
+        border-radius: 0 40px 40px 0;
+        line-height: 1.5;
+      }
+      /* DFA canvas wrapper */
+      .dfa-canvas-container {
+        background: #ffffffd9;
+        border-radius: 42px;
+        padding: 20px 10px 10px 10px;
+        box-shadow:
+          inset 0 2px 8px rgba(0, 0, 0, 0.03),
+          0 8px 18px rgba(42, 65, 86, 0.15);
+        margin-bottom: 28px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: white;
+        border-radius: 36px;
+        border: 2px solid white;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+      /* control panel */
+      .io-panel {
+        background: #ffffffc9;
+        backdrop-filter: blur(4px);
+        border-radius: 60px;
+        padding: 24px 28px;
+        box-shadow: 0 10px 20px rgba(0, 20, 40, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+      }
+      .input-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .input-row label {
+        font-weight: 600;
+        color: #0f293f;
+        font-size: 1.2rem;
+      }
+      .input-row input {
+        flex: 2 1 260px;
+        padding: 16px 22px;
+        border: none;
+        background: #f0f4fa;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        letter-spacing: 1px;
+        font-family: "Courier New", monospace;
+        font-weight: 600;
+        color: #121f2f;
+        box-shadow:
+          inset 0 3px 8px #cdd9e9,
+          0 1px 2px white;
+        transition: 0.2s;
+      }
+      .input-row input:focus {
+        outline: 3px solid #9fb7d3;
+        background: #ffffff;
+      }
+      .input-row input::placeholder {
+        font-family: "Segoe UI", sans-serif;
+        font-weight: 300;
+        color: #7f95b0;
+        letter-spacing: 0px;
+        font-size: 1rem;
+      }
+      .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+      }
+      .dfa-btn {
+        background: #1e2f47;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow:
+          0 8px 12px -6px #1e2f4760,
+          0 1px 2px white inset;
+        cursor: pointer;
+        transition: 0.15s;
+        border: 1px solid #ffffff40;
+        flex: 1 0 auto;
+        justify-content: center;
+      }
+      .dfa-btn.secondary {
+        background: #4f658d;
+      }
+      .dfa-btn.light {
+        background: #e7edf8;
+        color: #1e2f47;
+        box-shadow: 0 4px 10px #bacde0;
+      }
+      .dfa-btn:active {
+        transform: scale(0.97);
+        box-shadow: 0 2px 6px #0f1b2b;
+      }
+      .status-box {
+        margin-top: 25px;
+        background: #e3ecf9;
+        border-radius: 40px;
+        padding: 20px 28px;
+        font-size: 1.4rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        border: 2px solid white;
+      }
+      .current-state {
+        background: #0f263b;
+        color: white;
+        padding: 10px 26px;
+        border-radius: 40px;
+        font-family: "Courier New", monospace;
+        font-size: 1.5rem;
+        letter-spacing: 1px;
+        box-shadow: inset 0 -2px 0 #4e7ea9;
+      }
+      .accept-badge {
+        background: #1f5d3c;
+        color: white;
+        padding: 10px 32px;
+        border-radius: 40px;
+        box-shadow: 0 4px 0 #0d351e;
+        font-weight: 600;
+      }
+      .reject-badge {
+        background: #a14d5c;
+        color: white;
+        padding: 10px 32px;
+        border-radius: 40px;
+        box-shadow: 0 4px 0 #632c36;
+        font-weight: 600;
+      }
+      .legend {
+        display: flex;
+        gap: 28px;
+        justify-content: center;
+        margin-bottom: 8px;
+        color: #1b3a57;
+        font-weight: 450;
+        flex-wrap: wrap;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .legend-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid;
+      }
+      .legend-double {
+        border: 3px solid #1e3a5f;
+        background: white;
+      }
+      .legend-double::after {
+        content: "";
+        width: 14px;
+        height: 14px;
+        background: #1e3a5f20;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: -14px;
+      }
+      .small-note {
+        text-align: center;
+        font-size: 0.9rem;
+        color: #3d5670;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>
+        ⚡ EVEN‑EVEN DFA
+        <span>{a,b}</span>
+      </h1>
+      <div class="sub">
+        even number of <strong>a</strong> <em>and</em> even number of
+        <strong>b</strong> — simulator with step‑by‑step highlight
+      </div>
+
+      <!-- canvas for DFA -->
+      <div class="dfa-canvas-container">
+        <canvas id="dfaCanvas" width="700" height="240"></canvas>
+      </div>
+
+      <!-- io panel -->
+      <div class="io-panel">
+        <div class="input-row">
+          <label>📄 input:</label>
+          <input
+            type="text"
+            id="inputString"
+            value="abba"
+            placeholder="e.g. abba, aabbb, baabaa ..."
+            spellcheck="false"
+          />
+        </div>
+        <div class="button-group">
+          <button class="dfa-btn" id="stepBtn">▶ STEP (next char)</button>
+          <button class="dfa-btn secondary" id="resetBtn">⟲ RESET</button>
+          <button class="dfa-btn light" id="runFullBtn">⚡ RUN FULL</button>
+          <button class="dfa-btn light" id="clearBtn">🗑 CLEAR</button>
+        </div>
+
+        <!-- live status -->
+        <div class="status-box" id="statusBox">
+          <span class="current-state" id="currentStateLabel"
+            >q₀ (even‑even)</span
+          >
+          <span id="acceptanceLabel">⋯</span>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <span
+              class="legend-circle"
+              style="border-color: #1e3a5f; background: #ffffff"
+            ></span>
+            normal state
+          </div>
+          <div class="legend-item">
+            <span
+              class="legend-circle"
+              style="border-color: #1e3a5f; background: #d6e9ff"
+            ></span>
+            current (highlight)
+          </div>
+          <div class="legend-item">
+            <span
+              class="legend-circle"
+              style="border-color: #1e3a5f; border-width: 4px"
+            ></span>
+            accepting (double circle)
+          </div>
+        </div>
+        <div class="small-note">
+          ⚡ alphabet = {a, b} • even a & even b → q₀ (accept)
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ---------- DFA definition: EVEN-EVEN (a,b) ----------
+        // States: q0 (EE), q1 (OE), q2 (OO), q3 (EO)
+        // 0: even a, even b  (start, accept)
+        // 1: odd a, even b
+        // 2: odd a, odd b
+        // 3: even a, odd b
+        const STATES = ["q0", "q1", "q2", "q3"];
+        const START = "q0";
+        const ACCEPT = new Set(["q0"]); // only q0 is accept (even a, even b)
+
+        // transition table: [state][char] => nextState
+        const TRANS = {
+          q0: { a: "q1", b: "q3" },
+          q1: { a: "q0", b: "q2" },
+          q2: { a: "q3", b: "q1" },
+          q3: { a: "q2", b: "q0" },
+        };
+
+        // ---------- simulation state ----------
+        let currentState = START; // always a string key
+        let inputBuffer = []; // array of chars (remaining)
+        let fullInputString = ""; // for display
+        let processedCount = 0; // how many chars already processed
+        let simulationFinished = false; // whether input buffer empty (no more steps)
+
+        // DOM elements
+        const canvas = document.getElementById("dfaCanvas");
+        const ctx = canvas.getContext("2d");
+        const inputEl = document.getElementById("inputString");
+        const currentStateSpan = document.getElementById("currentStateLabel");
+        const acceptSpan = document.getElementById("acceptanceLabel");
+
+        // ---------- helper: update UI from current state & buffer ----------
+        function refreshUI() {
+          // update current state text
+          let stateDisplay = "";
+          switch (currentState) {
+            case "q0":
+              stateDisplay = "q₀ (EE)";
+              break;
+            case "q1":
+              stateDisplay = "q₁ (OE)";
+              break;
+            case "q2":
+              stateDisplay = "q₂ (OO)";
+              break;
+            case "q3":
+              stateDisplay = "q₃ (EO)";
+              break;
+            default:
+              stateDisplay = currentState;
+          }
+          currentStateSpan.textContent = stateDisplay;
+
+          // acceptance / rejection message
+          const isAccepted = ACCEPT.has(currentState) && simulationFinished;
+          const isRejected = !ACCEPT.has(currentState) && simulationFinished;
+          if (simulationFinished) {
+            if (isAccepted) {
+              acceptSpan.innerHTML =
+                '<span class="accept-badge">✅ ACCEPTED</span>';
+            } else {
+              acceptSpan.innerHTML =
+                '<span class="reject-badge">❌ REJECTED</span>';
+            }
+          } else {
+            if (
+              inputBuffer.length === 0 &&
+              fullInputString.length > 0 &&
+              processedCount === fullInputString.length
+            ) {
+              // just finished by reset? but simulationFinished should be true.
+              // fallback
+              simulationFinished = true;
+              refreshUI();
+              return;
+            } else {
+              acceptSpan.innerHTML = `<span style="background:#cad9f0; padding:8px 28px; border-radius:40px;">⏳ reading... (${processedCount}/${fullInputString.length})</span>`;
+            }
+          }
+          drawDFA(); // redraw canvas with current highlight
+        }
+
+        // ---------- draw DFA (4 states, transitions, highlight current) ----------
+        function drawDFA() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const w = canvas.width,
+            h = canvas.height;
+          // fixed positions for four states (nicely spaced)
+          const coords = {
+            q0: { x: 150, y: 120 }, // left top (accept)
+            q1: { x: 320, y: 50 }, // right top
+            q2: { x: 550, y: 120 }, // far right middle (but adjust)
+            q3: { x: 400, y: 180 }, // bottom middle
+          };
+          // adjust q2 a bit to avoid overlap
+          coords.q2.x = 560;
+          coords.q2.y = 120;
+
+          // draw edges (curved arcs)
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = "#6f8daf";
+          ctx.fillStyle = "#1e3a5f";
+          ctx.font = 'bold 15px "Courier New", monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          // helper to draw labelled arrow
+          function drawEdge(from, to, text, path = "curve") {
+            const f = coords[from],
+              t = coords[to];
+            if (!f || !t) return;
+            const dx = t.x - f.x,
+              dy = t.y - f.y;
+            const angle = Math.atan2(dy, dx);
+            // start and end points (offset from circle radius = 32)
+            const r = 32;
+            const startX = f.x + Math.cos(angle) * r;
+            const startY = f.y + Math.sin(angle) * r;
+            const endX = t.x - Math.cos(angle) * r;
+            const endY = t.y - Math.sin(angle) * r;
+
+            // control point for curve (if needed)
+            let cpX, cpY;
+            if (path === "curve") {
+              const midX = (f.x + t.x) / 2;
+              const midY = (f.y + t.y) / 2 - 30; // bulge upward
+              cpX = midX;
+              cpY = midY;
+            } else {
+              cpX = (f.x + t.x) / 2;
+              cpY = (f.y + t.y) / 2 - 20;
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+            ctx.strokeStyle = "#6f8daf";
+            ctx.stroke();
+
+            // arrow head
+            const arrowSize = 12;
+            const tAngle = Math.atan2(endY - cpY, endX - cpX); // approx
+            ctx.fillStyle = "#2f4a70";
+            ctx.beginPath();
+            ctx.moveTo(endX, endY);
+            ctx.lineTo(
+              endX - arrowSize * Math.cos(tAngle - 0.3),
+              endY - arrowSize * Math.sin(tAngle - 0.3),
+            );
+            ctx.lineTo(
+              endX - arrowSize * Math.cos(tAngle + 0.3),
+              endY - arrowSize * Math.sin(tAngle + 0.3),
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            // label position near the control point
+            ctx.fillStyle = "#002b4d";
+            ctx.font = 'bold 15px "Courier New"';
+            ctx.shadowColor = "white";
+            ctx.shadowBlur = 4;
+            ctx.fillText(text, cpX - 5, cpY - 10);
+            ctx.shadowBlur = 0;
+          }
+
+          // draw self-loops manually
+          function drawSelfLoop(state, text) {
+            const s = coords[state];
+            if (!s) return;
+            ctx.beginPath();
+            ctx.ellipse(s.x + 38, s.y - 30, 22, 18, 0, 0, 2 * Math.PI);
+            ctx.strokeStyle = "#6f8daf";
+            ctx.stroke();
+            ctx.fillStyle = "#002b4d";
+            ctx.fillText(text, s.x + 45, s.y - 38);
+            // tiny arrow
+            ctx.fillStyle = "#2f4a70";
+            ctx.beginPath();
+            ctx.moveTo(s.x + 56, s.y - 40);
+            ctx.lineTo(s.x + 60, s.y - 48);
+            ctx.lineTo(s.x + 52, s.y - 46);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // draw all transitions (simplified, we draw only important ones, but we draw all for clarity)
+          // q0 transitions: a to q1, b to q3
+          drawEdge("q0", "q1", "a");
+          drawEdge("q0", "q3", "b");
+          // q1: a to q0, b to q2
+          drawEdge("q1", "q0", "a");
+          drawEdge("q1", "q2", "b");
+          // q2: a to q3, b to q1
+          drawEdge("q2", "q3", "a");
+          drawEdge("q2", "q1", "b");
+          // q3: a to q2, b to q0
+          drawEdge("q3", "q2", "a");
+          drawEdge("q3", "q0", "b");
+
+          // draw self loops? not needed for even-even (no self loops except maybe but we have all edges)
+          // but we could add clarity: q1 no self, etc.
+
+          // draw states (circles)
+          for (let state of STATES) {
+            const c = coords[state];
+            if (!c) continue;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, 32, 0, 2 * Math.PI);
+            // fill: highlight if current
+            if (state === currentState) {
+              ctx.fillStyle = "#d6e9ff";
+            } else {
+              ctx.fillStyle = "#ffffff";
+            }
+            ctx.fill();
+            ctx.lineWidth = state === currentState ? 4 : 2.5;
+            ctx.strokeStyle = "#1e3a5f";
+            ctx.stroke();
+            // double circle for accepting (q0)
+            if (ACCEPT.has(state)) {
+              ctx.beginPath();
+              ctx.arc(c.x, c.y, 28, 0, 2 * Math.PI);
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = "#1e3a5f";
+              ctx.stroke();
+            }
+            // state label
+            ctx.fillStyle = "#092135";
+            ctx.font = 'bold 17px "Courier New", monospace';
+            ctx.fillText(
+              state === "q0"
+                ? "q₀"
+                : state === "q1"
+                  ? "q₁"
+                  : state === "q2"
+                    ? "q₂"
+                    : "q₃",
+              c.x - 13,
+              c.y + 7,
+            );
+          }
+
+          // start arrow
+          ctx.beginPath();
+          ctx.moveTo(30, 120);
+          ctx.lineTo(110, 118);
+          ctx.strokeStyle = "#1e3a5f";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = "#1e3a5f";
+          ctx.beginPath();
+          ctx.moveTo(110, 118);
+          ctx.lineTo(96, 110);
+          ctx.lineTo(96, 126);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#092135";
+          ctx.font = "bold 14px sans-serif";
+          ctx.fillText("start", 40, 100);
+        }
+
+        // ---------- simulation step ----------
+        function stepSimulation() {
+          if (simulationFinished) {
+            // if finished, pressing step does nothing (or reset? we allow reset)
+            // but maybe we warn by not advancing
+            return;
+          }
+          if (inputBuffer.length === 0) {
+            // no more characters: mark finished, evaluate acceptance
+            simulationFinished = true;
+            refreshUI();
+            return;
+          }
+          // read next char
+          const ch = inputBuffer.shift();
+          processedCount++;
+
+          // lookup next state
+          const next = TRANS[currentState]?.[ch];
+          if (next === undefined) {
+            // should not happen because alphabet only a,b
+            alert(`invalid character '${ch}' — only a,b allowed`);
+            // reset step, put back? we just ignore and continue without advancing
+            // but simpler: abort and reset to start.
+            resetToInitial();
+            return;
+          }
+          currentState = next;
+
+          // if buffer empty after shift, simulation finishes
+          if (inputBuffer.length === 0) {
+            simulationFinished = true;
+          }
+          refreshUI();
+        }
+
+        // reset to start based on input field
+        function resetToInitial() {
+          fullInputString = inputEl.value.trim(); // allow spaces? we strip
+          // filter only a and b characters? we keep only a,b for safety
+          const raw = fullInputString;
+          const filtered = [];
+          for (let ch of raw) {
+            if (ch === "a" || ch === "b") filtered.push(ch);
+          }
+          fullInputString = filtered.join(""); // update displayed value?
+          inputEl.value = fullInputString; // clean visual
+          inputBuffer = filtered.slice(); // copy all chars
+          currentState = START;
+          processedCount = 0;
+          simulationFinished = inputBuffer.length === 0; // if empty string => immediate accept
+          refreshUI();
+        }
+
+        // run full: simulate all at once
+        function runFull() {
+          resetToInitial(); // this sets buffer and fresh start
+          // now step until finished
+          while (!simulationFinished) {
+            stepSimulation(); // each step modifies buffer & state
+          }
+          // final state already displayed
+        }
+
+        // clear input and reset
+        function clearAll() {
+          inputEl.value = "";
+          resetToInitial(); // empty string
+        }
+
+        // ---------- wiring and init ----------
+        document.getElementById("stepBtn").addEventListener("click", () => {
+          stepSimulation();
+        });
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          resetToInitial();
+        });
+        document.getElementById("runFullBtn").addEventListener("click", () => {
+          runFull();
+        });
+        document.getElementById("clearBtn").addEventListener("click", () => {
+          clearAll();
+        });
+
+        // initial reset on page load
+        window.addEventListener("load", () => {
+          resetToInitial();
+        });
+
+        // optional: if user changes input while not mid-sim, we can reset automatically?
+        inputEl.addEventListener("input", () => {
+          // but we don't want to disturb if user is typing? just reset on next run.
+          // we call resetToInitial when any run button clicked anyway.
+          // Better: let the reset button be explicit, but if you change field, we do not disturb.
+        });
+
+        // initial draw
+        resetToInitial();
+      })();
+    </script>
+  </body>
+</html>
